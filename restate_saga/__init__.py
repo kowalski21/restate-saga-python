@@ -25,7 +25,7 @@ from restate_saga.types import (
     StepRetryPolicy,
     WorkflowRetryPolicy,
 )
-from restate_saga.workflows import create_saga_workflow, saga_workflow
+from restate_saga.workflows import SagaWorkflowService, create_saga_workflow, saga_workflow
 
 __all__ = [
     # Types
@@ -44,9 +44,9 @@ __all__ = [
     # Steps (decorator API)
     "saga_step",
     "saga_step_strict",
-    # Workflows (function API)
+    # Workflows
+    "SagaWorkflowService",
     "create_saga_workflow",
-    # Workflows (decorator API)
     "saga_workflow",
     # Error registry
     "register_terminal_errors",

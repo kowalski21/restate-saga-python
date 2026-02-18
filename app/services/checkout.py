@@ -56,6 +56,7 @@ async def cancel_shipment(data):
 
 @saga_step_strict("ShipOrder", compensate=cancel_shipment)
 async def ship_order(ctx: restate.Context, input_val: OrderInput):
+    
     shipment_id = f"ship-{input_val.order_id}"
     return StepResponse(output={"shipment_id": shipment_id})
 
@@ -75,3 +76,5 @@ async def checkout_workflow(saga: SagaContext, input_val: CheckoutInput):
         "payment_id": payment["payment_id"],
         "shipment_id": shipment["shipment_id"],
     }
+
+
