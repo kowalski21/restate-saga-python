@@ -6,6 +6,7 @@ from typing import Any, Awaitable, Callable
 
 import restate
 
+from restate_saga._validation import get_input_model, validate_input
 from restate_saga.types import SagaContext, SagaWorkflowOptions, WorkflowRetryPolicy
 
 
@@ -72,9 +73,11 @@ def create_saga_workflow(
     """
     service_kwargs = _build_service_kwargs(options)
     service = restate.Service(name, **service_kwargs)
+    input_model = get_input_model(handler)
 
     @service.handler()
     async def run(ctx: restate.Context, input_val: Any) -> Any:
+        input_val = validate_input(input_val, input_model, name)
         saga = SagaContext(ctx=ctx, compensations=[])
         try:
             return await handler(saga, input_val)
@@ -89,6 +92,7 @@ def create_saga_workflow(
         Compensations are registered in the parent's stack so they execute
         if the parent saga fails.
         """
+        input_val = validate_input(input_val, input_model, name)
         return await handler(parent_saga, input_val)
 
     service.run_as_step = run_as_step  # type: ignore[attr-defined]

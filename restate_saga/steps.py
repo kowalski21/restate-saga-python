@@ -7,6 +7,7 @@ from typing import Any, Awaitable, Callable
 import restate
 from restate import RunOptions
 
+from restate_saga._validation import get_input_model, validate_input
 from restate_saga.error_registry import resolve_terminal_error
 from restate_saga.step_response import StepResponse
 from restate_saga.types import SagaContext, SagaStepOptions, StepRetryPolicy
@@ -68,8 +69,10 @@ def create_saga_step(
         (options.compensation_retry or options.retry) if options else None
     )
     error_mapper = options.as_terminal_error if options else None
+    input_model = get_input_model(run)
 
     async def step(saga: SagaContext, input_val: Any) -> Any:
+        input_val = validate_input(input_val, input_model, name)
         ctx = saga.ctx
         step_failed = True
         compensation_data: Any = None
@@ -177,8 +180,10 @@ def create_saga_step_strict(
         (options.compensation_retry or options.retry) if options else None
     )
     error_mapper = options.as_terminal_error if options else None
+    input_model = get_input_model(run)
 
     async def step(saga: SagaContext, input_val: Any) -> Any:
+        input_val = validate_input(input_val, input_model, name)
         ctx = saga.ctx
 
         # 1. Execute forward action FIRST
