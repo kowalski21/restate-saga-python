@@ -8,20 +8,36 @@ from typing import Generic, TypeVar
 Output = TypeVar("Output")
 CompensationData = TypeVar("CompensationData")
 
+_UNSET = object()
+
 
 @dataclass
 class StepResponse(Generic[Output, CompensationData]):
     """Response object for saga steps.
 
-    Usage:
-    - Success: ``StepResponse(output, compensation_data)``
-    - Failure with compensation: ``StepResponse.permanent_failure(message, compensation_data)``
+    Usage::
+
+        # compensation_data defaults to output when omitted
+        StepResponse(output={"order_id": "123"})
+
+        # explicit compensation_data
+        StepResponse(output={"order_id": "123"}, compensation_data={"order_id": "123", "extra": True})
+
+        # no compensation data (e.g. validation step)
+        StepResponse(output={"valid": True}, compensation_data=None)
+
+        # permanent failure
+        StepResponse.permanent_failure("Capture failed", {"auth_id": "abc"})
     """
 
     output: Output
-    compensation_data: CompensationData
+    compensation_data: CompensationData = _UNSET  # type: ignore[assignment]
     failed: bool = False
     error_message: str | None = None
+
+    def __post_init__(self) -> None:
+        if self.compensation_data is _UNSET:
+            self.compensation_data = self.output  # type: ignore[assignment]
 
     @classmethod
     def permanent_failure(

@@ -125,6 +125,32 @@ def create_saga_step(
     return step
 
 
+def saga_step(
+    name: str,
+    compensate: Callable[..., Awaitable[None]] | None = None,
+    options: SagaStepOptions | None = None,
+) -> Callable:
+    """Decorator version of :func:`create_saga_step` (hybrid compensation).
+
+    Usage::
+
+        async def cancel_order(data, failed=False):
+            await api.cancel(data["order_id"])
+
+        @saga_step("CreateOrder", compensate=cancel_order)
+        async def create_order(ctx, input_val):
+            order_id = await api.create(input_val)
+            return StepResponse(output={"order_id": order_id})
+    """
+
+    def decorator(
+        fn: Callable[[restate.Context, Any], Awaitable[StepResponse]],
+    ) -> Callable[[SagaContext, Any], Awaitable[Any]]:
+        return create_saga_step(name, fn, compensate, options)
+
+    return decorator
+
+
 # ---------------------------------------------------------------------------
 # create_saga_step_strict  (strict / Medusa-style compensation)
 # ---------------------------------------------------------------------------
@@ -198,3 +224,29 @@ def create_saga_step_strict(
         return result["output"]
 
     return step
+
+
+def saga_step_strict(
+    name: str,
+    compensate: Callable[..., Awaitable[None]] | None = None,
+    options: SagaStepOptions | None = None,
+) -> Callable:
+    """Decorator version of :func:`create_saga_step_strict` (strict compensation).
+
+    Usage::
+
+        async def cancel_order(data):
+            await api.cancel(data["order_id"])
+
+        @saga_step_strict("CreateOrder", compensate=cancel_order)
+        async def create_order(ctx, input_val):
+            order_id = await api.create(input_val)
+            return StepResponse(output={"order_id": order_id})
+    """
+
+    def decorator(
+        fn: Callable[[restate.Context, Any], Awaitable[StepResponse]],
+    ) -> Callable[[SagaContext, Any], Awaitable[Any]]:
+        return create_saga_step_strict(name, fn, compensate, options)
+
+    return decorator

@@ -10,7 +10,12 @@ from restate_saga.error_registry import (
 )
 from restate_saga.nested import create_saga_module, run_nested_saga
 from restate_saga.step_response import StepResponse
-from restate_saga.steps import create_saga_step, create_saga_step_strict
+from restate_saga.steps import (
+    create_saga_step,
+    create_saga_step_strict,
+    saga_step,
+    saga_step_strict,
+)
 from restate_saga.types import (
     ErrorClass,
     ErrorMapper,
@@ -20,7 +25,7 @@ from restate_saga.types import (
     StepRetryPolicy,
     WorkflowRetryPolicy,
 )
-from restate_saga.workflows import create_saga_workflow
+from restate_saga.workflows import create_saga_workflow, saga_workflow
 
 __all__ = [
     # Types
@@ -33,11 +38,16 @@ __all__ = [
     "ErrorClass",
     # StepResponse
     "StepResponse",
-    # Steps
+    # Steps (function API)
     "create_saga_step",
     "create_saga_step_strict",
-    # Workflows
+    # Steps (decorator API)
+    "saga_step",
+    "saga_step_strict",
+    # Workflows (function API)
     "create_saga_workflow",
+    # Workflows (decorator API)
+    "saga_workflow",
     # Error registry
     "register_terminal_errors",
     "unregister_terminal_errors",

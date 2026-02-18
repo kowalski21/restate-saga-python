@@ -93,3 +93,26 @@ def create_saga_workflow(
 
     service.run_as_step = run_as_step  # type: ignore[attr-defined]
     return service
+
+
+def saga_workflow(
+    name: str,
+    options: SagaWorkflowOptions | None = None,
+) -> Callable:
+    """Decorator version of :func:`create_saga_workflow`.
+
+    Usage::
+
+        @saga_workflow("CheckoutWorkflow")
+        async def checkout_workflow(saga, input_val):
+            order = await create_order(saga, input_val)
+            payment = await process_payment(saga, {"order_id": order["order_id"]})
+            return {"order_id": order["order_id"], "payment_id": payment["payment_id"]}
+    """
+
+    def decorator(
+        fn: Callable[[SagaContext, Any], Awaitable[Any]],
+    ) -> Any:
+        return create_saga_workflow(name, fn, options)
+
+    return decorator

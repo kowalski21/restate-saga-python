@@ -24,3 +24,14 @@ def test_success_with_none_compensation():
     assert resp.output == "ok"
     assert resp.compensation_data is None
     assert resp.failed is False
+
+
+def test_compensation_data_defaults_to_output():
+    resp = StepResponse(output={"order_id": "123"})
+    assert resp.compensation_data == {"order_id": "123"}
+    assert resp.compensation_data is resp.output
+
+
+def test_explicit_compensation_data_not_overridden():
+    resp = StepResponse(output={"id": 1}, compensation_data={"id": 1, "extra": True})
+    assert resp.compensation_data == {"id": 1, "extra": True}
