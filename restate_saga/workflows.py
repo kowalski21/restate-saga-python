@@ -56,25 +56,17 @@ def _build_service_kwargs(options: SagaWorkflowOptions | None) -> dict[str, Any]
 # ---------------------------------------------------------------------------
 
 
-class SagaWorkflowService:
-    """A saga workflow that can be mounted as a Restate service or embedded via ``run_as_step``.
+class SagaWorkflowService(restate.Service):
+    """A Restate service with saga support and a typed ``run_as_step`` method.
 
-    Delegates all Restate service attributes (``name``, ``handlers``, etc.)
-    to the underlying ``restate.Service`` so it can be passed directly to
-    ``restate.app(services=[...])``.
+    Can be:
+
+    1. Mounted via ``restate.app(services=[workflow])``
+    2. Embedded in another workflow via ``workflow.run_as_step(parent_saga, input)``
     """
 
-    def __init__(
-        self,
-        service: restate.Service,
-        handler: Callable[[SagaContext, Any], Awaitable[Any]],
-        input_model: type | None,
-        workflow_name: str,
-    ) -> None:
-        self._service = service
-        self._handler = handler
-        self._input_model = input_model
-        self._workflow_name = workflow_name
+    _saga_handler: Callable[[SagaContext, Any], Awaitable[Any]]
+    _saga_input_model: type | None
 
     async def run_as_step(self, parent_saga: SagaContext, input_val: Any) -> Any:
         """Run this workflow as a step in a parent saga.
@@ -82,15 +74,11 @@ class SagaWorkflowService:
         Compensations are registered in the parent's compensation stack so
         they execute if the parent saga fails later.
         """
-        input_val = validate_input(input_val, self._input_model, self._workflow_name)
-        return await self._handler(parent_saga, input_val)
-
-    def __getattr__(self, item: str) -> Any:
-        # Delegate everything else (name, handlers, etc.) to the Restate service
-        return getattr(self._service, item)
+        input_val = validate_input(input_val, self._saga_input_model, self.name)
+        return await self._saga_handler(parent_saga, input_val)
 
     def __repr__(self) -> str:
-        return f"SagaWorkflowService({self._workflow_name!r})"
+        return f"SagaWorkflowService({self.name!r})"
 
 
 # ---------------------------------------------------------------------------
@@ -114,12 +102,13 @@ def create_saga_workflow(
     before the error propagates.
     """
     service_kwargs = _build_service_kwargs(options)
-    service = restate.Service(name, **service_kwargs)
-    input_model = get_input_model(handler)
+    service = SagaWorkflowService(name, **service_kwargs)
+    service._saga_handler = handler
+    service._saga_input_model = get_input_model(handler)
 
     @service.handler()
     async def run(ctx: restate.Context, input_val: Any) -> Any:
-        input_val = validate_input(input_val, input_model, name)
+        input_val = validate_input(input_val, service._saga_input_model, name)
         saga = SagaContext(ctx=ctx, compensations=[])
         try:
             return await handler(saga, input_val)
@@ -128,7 +117,7 @@ def create_saga_workflow(
                 await compensate()
             raise
 
-    return SagaWorkflowService(service, handler, input_model, name)
+    return service
 
 
 def saga_workflow(
