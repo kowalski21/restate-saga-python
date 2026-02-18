@@ -9,8 +9,12 @@ from typing import Any
 import restate
 
 
-def get_input_model(fn: Any) -> type | None:
-    """Extract a pydantic BaseModel from the second parameter's type hint.
+def get_input_model(fn: Any, param_index: int = 1) -> type | None:
+    """Extract a pydantic BaseModel from a parameter's type hint.
+
+    *param_index* is the 0-based position of the input parameter
+    (default ``1`` for ``(ctx, input)``; use ``2`` for virtual object
+    exclusive handlers ``(saga, ctx, input)``).
 
     Returns ``None`` if pydantic is not installed or the annotation is not a
     BaseModel subclass.
@@ -26,8 +30,8 @@ def get_input_model(fn: Any) -> type | None:
         return None
 
     params = list(inspect.signature(fn).parameters.keys())
-    if len(params) >= 2:
-        input_type = hints.get(params[1])
+    if len(params) > param_index:
+        input_type = hints.get(params[param_index])
         if (
             input_type is not None
             and isinstance(input_type, type)

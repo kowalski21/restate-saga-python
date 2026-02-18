@@ -25,6 +25,8 @@ from restate_saga.types import (
     StepRetryPolicy,
     WorkflowRetryPolicy,
 )
+from restate_saga.restate_workflows import SagaRestateWorkflow, create_saga_restate_workflow
+from restate_saga.virtual_objects import SagaVirtualObject, create_saga_virtual_object
 from restate_saga.workflows import SagaWorkflowService, create_saga_workflow, saga_workflow
 
 __all__ = [
@@ -55,6 +57,12 @@ __all__ = [
     "set_global_error_mapper",
     "get_global_error_mapper",
     "resolve_terminal_error",
+    # Restate workflows
+    "SagaRestateWorkflow",
+    "create_saga_restate_workflow",
+    # Virtual objects
+    "SagaVirtualObject",
+    "create_saga_virtual_object",
     # Nested
     "run_nested_saga",
     "create_saga_module",
