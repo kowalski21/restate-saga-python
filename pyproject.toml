@@ -1,24 +1,42 @@
 [build-system]
-requires = ["setuptools>=68.0"]
+requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "saga-python"
+name = "restate-saga"
 version = "0.1.0"
-description = "Saga pattern implementation for Restate durable workflows"
+description = "Saga pattern implementation for Restate durable workflows with automatic compensation"
+readme = "README.md"
+license = "MIT"
 requires-python = ">=3.11"
+authors = [
+    {name = "Douglas Amoo-Sargon", email = "douglasbiomed3@gmail.com"},
+]
+keywords = ["restate", "saga", "workflow", "durable", "compensation", "distributed"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Framework :: AsyncIO",
+]
 dependencies = [
-    "restate_sdk[serde]",
-    "fastapi",
-    "hypercorn",
+    "restate_sdk[serde]>=1.0,<2.0",
 ]
 
 [project.optional-dependencies]
+pydantic = ["pydantic>=2.0"]
 dev = [
     "pytest",
     "pytest-asyncio",
     "ruff",
 ]
 
+[project.urls]
+Repository = "https://github.com/kowalski21/restate-saga-python"
+
 [tool.setuptools.packages.find]
-include = ["restate_saga*", "app*"]
+include = ["restate_saga*"]

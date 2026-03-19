@@ -16,7 +16,7 @@ Saga pattern implementation for [Restate](https://restate.dev/) durable workflow
 ## Installation
 
 ```bash
-pip install saga-python
+pip install restate-saga
 ```
 
 **Requires:** Python 3.11+, `restate_sdk[serde]`

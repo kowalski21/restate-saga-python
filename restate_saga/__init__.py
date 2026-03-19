@@ -1,5 +1,7 @@
 """restate_saga — Saga pattern implementation for Restate durable workflows."""
 
+__version__ = "0.1.0"
+
 from restate_saga.error_registry import (
     clear_terminal_errors,
     get_global_error_mapper,
